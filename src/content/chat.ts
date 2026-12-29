@@ -39,6 +39,18 @@ const topics: Record<string, Topic> = {
     links: [{ label: "Visit TheLayman.AI", href: "https://thelayman.ai/" }],
     next: ["vision", "before", "skills"],
   },
+  suraj: {
+    ask: "Who is Suraj Agrahari?",
+    words: ["your manager"],
+    mood: "teaching",
+    text: "Suraj Agrahari is the CEO of TheLayman.AI, the company I work at.\nYou can find out more on Suraj’s website and LinkedIn.",
+    links: [
+      { label: "Suraj’s website", href: "https://surajagrahari.com/" },
+      { label: "Suraj’s LinkedIn", href: "https://www.linkedin.com/in/suraj-agrahari-1622aa18a/" },
+      { label: "Visit TheLayman.AI", href: "https://thelayman.ai/" },
+    ],
+    next: ["now", "site", "experience"],
+  },
   experience: {
     ask: "Where have you worked?",
     words: ["experience", "worked", "work history", "career", "companies", "employment", "years", "how long", "professional", "background", "jobs"],
@@ -342,11 +354,16 @@ function readFeeling(question: string) {
   return null;
 }
 
+/** Suraj’s name or position always means Suraj, whatever else is in the question. */
+const namesSuraj = (question: string) =>
+  /suraj|agrahari| (ceo|founder|boss) /.test(question) || question.trim().split(" ").some((word) => word.length > 3 && (almost(word, "suraj") || almost(word, "agrahari")));
+
 const goesOn = /^ (yes |yeah |yep |sure |please |and |ok |okay )*(yes|yeah|yep|sure|please|ok|okay|more|go on|continue|next|tell me more|what else|anything else) (please )?$/;
 
 /** The answer to the subject of a question, if there is one. */
 function findAnswer(question: string, least: number, last?: Reply) {
   if (last?.next.length && goesOn.test(question)) return fromTopic(last.next[0]);
+  if (namesSuraj(question)) return fromTopic("suraj");
   const { topic, score } = findTopic(question);
   const tool = aboutTool(question);
   if (tool && score < 6) return tool;
