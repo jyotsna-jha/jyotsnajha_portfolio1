@@ -189,6 +189,7 @@ export function Testimonials() {
         </div>
         <div className="relative">
           <Testimonial quote={subhash} back="bg-panel" disc="bg-panel" />
+          <Sparkle className="-right-8 -bottom-10 size-20" />
         </div>
       </div>
     </section>
