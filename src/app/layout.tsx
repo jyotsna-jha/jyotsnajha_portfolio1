@@ -8,6 +8,11 @@ const parkinsans = Parkinsans({ variable: "--font-parkinsans", subsets: ["latin"
 
 const title = `${profile.name}, ${profile.title} in Nepal`;
 const description = `${profile.name} is a full-stack developer in ${profile.location}, building web apps and computer vision software with React, Next.js, TypeScript and Python.`;
+/** Shown next to the picture when somebody shares the link. */
+const shared = {
+  title: `${profile.name}, ${profile.title} at TheLayman.AI`,
+  description: "Full-stack developer at TheLayman.AI, building web apps and computer vision software with React, Next.js, TypeScript and Python.",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -22,11 +27,10 @@ export const metadata: Metadata = {
     lastName: "Jha",
     url: "/",
     siteName: profile.name,
-    title,
-    description,
+    ...shared,
     locale: "en_US",
   },
-  twitter: { card: "summary_large_image", title, description },
+  twitter: { card: "summary_large_image", ...shared },
 };
 
 export const viewport: Viewport = { themeColor: "#c5a1ff", colorScheme: "light" };
