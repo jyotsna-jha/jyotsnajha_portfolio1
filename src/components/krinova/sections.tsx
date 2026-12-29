@@ -100,17 +100,15 @@ export function Experience() {
 
 type Quote = { name: string; role: string; text: readonly string[]; href?: string };
 
-/**
- * The words wait for Suraj's approval, so they live in .env.development.local on this computer only: they show in
- * `npm run dev` and never reach the published site or the repository. Once approved, write them here instead.
- */
 const suraj: Quote = {
   name: "Suraj Agrahari",
   role: "CEO, The Layman AI",
   href: "https://surajagrahari.com/",
-  text: process.env.SURAJ_REVIEW_DRAFT?.split("|") ?? [],
+  text: [
+    "Jyotsna takes an idea all the way to working software, from the interface to the AI behind it.",
+    "Curious, reliable and a pleasure to work with. I’m glad to have Jyotsna on the team.",
+  ],
 };
-const showSuraj = suraj.text.length > 0;
 
 const farman: Quote = {
   name: "Farman Khan",
@@ -178,22 +176,19 @@ export function Testimonials() {
   return (
     <section aria-labelledby="clients-title" className="overflow-hidden border-b-[2.5px]">
       <h2 id="clients-title" className="border-b-[2.5px] bg-white py-5 text-center text-lg lg:py-8 lg:text-[1.9rem] lg:leading-[1.3]">
-        <Words>{showSuraj ? "What people say about working with me" : "What my clients say about me"}</Words>
+        <Words>What people say about working with me</Words>
       </h2>
       <div className="grid gap-16 px-7 py-14 lg:grid-cols-[minmax(0,30.8rem)_minmax(0,37.8rem)] lg:items-center lg:justify-between lg:py-[5.5rem] lg:pr-[7.2rem] lg:pl-[5.1rem]">
-        {showSuraj && (
-          <div className="relative lg:col-start-2 lg:row-span-2 lg:row-start-1">
-            <Testimonial quote={suraj} photo={surajPhoto} back="bg-extra" disc="bg-extra" large />
-            <Sparkle className="-right-8 -bottom-12 size-24 lg:-right-14 lg:-bottom-16 lg:size-32" />
-          </div>
-        )}
+        <div className="relative lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <Testimonial quote={suraj} photo={surajPhoto} back="bg-extra" disc="bg-extra" large />
+          <Sparkle className="-right-8 -bottom-12 size-24 lg:-right-14 lg:-bottom-16 lg:size-32" />
+        </div>
         <div className="relative">
           <Testimonial quote={farman} back="bg-highlight" disc="bg-highlight" />
           <Sparkle className="-top-10 -right-8 size-20" />
         </div>
         <div className="relative">
-          <Testimonial quote={subhash} back="bg-panel" disc="bg-panel" large={!showSuraj} />
-          {!showSuraj && <Sparkle className="-right-8 -bottom-12 size-24 lg:-right-14 lg:-bottom-16 lg:size-32" />}
+          <Testimonial quote={subhash} back="bg-panel" disc="bg-panel" />
         </div>
       </div>
     </section>
