@@ -1,0 +1,705 @@
+/* Only this site: other projects may sit next to src. */
+@import "tailwindcss" source("..");
+
+@theme {
+  --color-ink: #000000;
+  --color-cream: #f8f4f1;
+  --color-primary: #c5a1ff;
+  --color-highlight: #e7f193;
+  --color-panel: #ff90e8;
+  --color-extra: #a9ff9f;
+  --color-amber: #f7c945;
+  --color-iris: #9191ff;
+  --color-leaf: #b8e84c;
+}
+
+@theme inline {
+  --font-sans: var(--font-montserrat);
+  --font-display: var(--font-parkinsans);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  /* The desktop design scales with the window, as in the artwork. */
+  @media (min-width: 64rem) {
+    html {
+      font-size: clamp(14px, 1.111vw, 22px);
+    }
+  }
+
+  body {
+    @apply overflow-x-clip bg-cream font-sans text-ink antialiased;
+  }
+
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-ink);
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-medium;
+  }
+
+  ::selection {
+    @apply bg-ink text-highlight;
+  }
+
+  :focus-visible {
+    @apply outline-3 outline-offset-3 outline-ink;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@utility hard-shadow {
+  box-shadow: 0.25rem 0.25rem 0 var(--color-ink);
+}
+
+@utility pressable {
+  @apply hard-shadow transition-[translate,box-shadow] duration-150;
+
+  &:hover,
+  &:active {
+    translate: 0.25rem 0.25rem;
+    box-shadow: 0 0 0 var(--color-ink);
+  }
+}
+
+@utility field {
+  &:focus {
+    @apply outline-none bg-cream;
+    box-shadow: 0.25rem 0.25rem 0 var(--color-primary);
+  }
+
+  &:user-invalid {
+    border-color: #b3261e;
+    box-shadow: 0.25rem 0.25rem 0 #b3261e;
+  }
+
+  @apply hard-shadow w-full border-2 bg-white px-3 py-2.5 text-[0.9rem] placeholder:text-[#6f7378];
+}
+
+/* Text link: a tilted tag, like the one in the headline, pops in behind it. */
+@utility pop-link {
+  @apply relative isolate inline-block py-1;
+
+  &::before {
+    @apply absolute inset-x-[-0.5rem] inset-y-0 -z-10 border-2 bg-highlight;
+    content: "";
+    opacity: 0;
+    rotate: 0deg;
+    scale: 0.6;
+    transition:
+      opacity 120ms ease-out,
+      rotate 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      scale 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  &:hover::before,
+  &:focus-visible::before {
+    opacity: 1;
+    rotate: -4deg;
+    scale: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      transition: none;
+    }
+  }
+}
+
+/*
+ * Entrances. The hero plays when the page opens; everything marked with `data-reveal` plays when it
+ * scrolls into view (ScrollReveal sets the state). Animations end on the normal styles, so hover
+ * effects keep working.
+ */
+[data-reveal-state="wait"] {
+  opacity: 0;
+
+  @media print {
+    opacity: 1;
+  }
+}
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(2.2rem);
+  }
+}
+
+@keyframes reveal-side {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from)) rotate(var(--turn));
+  }
+}
+
+@keyframes reveal-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@keyframes reveal-stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-110deg) scale(0);
+  }
+}
+
+/* The sheet behind a review turns out from under it. */
+@keyframes reveal-fan {
+  from {
+    opacity: 0;
+    rotate: 0deg;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes hero-stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-14deg) scale(1.9);
+  }
+}
+
+@keyframes hero-portrait {
+  from {
+    transform: translateY(1.6rem) scale(0.93);
+  }
+}
+
+/* Opening question: only where scripts can close it, and not for whoever has answered before. */
+.intro {
+  display: none;
+}
+
+@media (scripting: enabled) {
+  html:not([data-asked]) .intro {
+    display: grid;
+  }
+
+  html:not([data-asked]):has(.intro:not([data-leaving])) {
+    overflow: hidden;
+  }
+}
+
+@keyframes intro-content {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem) scale(0.94);
+  }
+}
+
+@keyframes intro-face {
+  from {
+    transform: translateY(0.8rem) scale(0.9);
+  }
+}
+
+@keyframes intro-tick {
+  from {
+    transform: rotate(-40deg) scale(0);
+  }
+}
+
+@keyframes intro-leave {
+  to {
+    transform: translateY(-101%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .intro[data-leaving] {
+    animation: intro-leave 550ms cubic-bezier(0.7, 0, 0.3, 1) forwards;
+  }
+
+  .intro-content {
+    animation: intro-content 500ms cubic-bezier(0.22, 1, 0.36, 1) 100ms backwards;
+  }
+
+  .intro-face {
+    transform-origin: 50% 100%;
+    animation: intro-face 260ms cubic-bezier(0.34, 1.8, 0.64, 1);
+  }
+
+  .intro-tick {
+    animation: intro-tick 260ms cubic-bezier(0.34, 1.6, 0.64, 1);
+  }
+
+  @media (scripting: enabled) {
+    html:not([data-asked]):has(.intro:not([data-leaving])) :is(.hero-rise, .hero-stamp, .hero-portrait, .hero-sticker) {
+      animation-play-state: paused;
+    }
+  }
+}
+
+@keyframes typed-blink {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes hero-bob {
+  to {
+    translate: 0 -5px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal-state="in"] {
+    animation: reveal-up 650ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--d) * 80ms) backwards;
+
+    &:is([data-reveal="left"], [data-reveal="right"]) {
+      --from: -4.5rem;
+      --turn: -2.5deg;
+      animation-name: reveal-side;
+      animation-duration: 750ms;
+    }
+
+    &[data-reveal="right"] {
+      --from: 4.5rem;
+      --turn: 2.5deg;
+    }
+
+    &:is([data-reveal="pop"], [data-reveal="stamp"], [data-reveal="fan"]) {
+      animation-name: reveal-pop;
+      animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    &[data-reveal="stamp"] {
+      animation-name: reveal-stamp;
+    }
+
+    &[data-reveal="fan"] {
+      animation-name: reveal-fan;
+    }
+  }
+
+  /* Without scripts nothing would type the letters, so then they are simply there. */
+  @media (scripting: enabled) {
+    .untyped {
+      color: transparent;
+      fill: transparent;
+    }
+  }
+
+  .typed-last {
+    position: relative;
+
+    &::after {
+      position: absolute;
+      top: 0.12em;
+      left: calc(100% + 0.04em);
+      width: max(0.06em, 2px);
+      height: 1em;
+      background: currentColor;
+      content: "";
+    }
+  }
+
+  .typed-caret,
+  .typed-last::after {
+    animation: typed-blink 900ms steps(2, jump-none) infinite;
+  }
+
+  .hero-rise {
+    animation: reveal-up 700ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--d, 0) * 110ms) backwards;
+  }
+
+  .hero-stamp {
+    animation: hero-stamp 450ms cubic-bezier(0.34, 1.4, 0.64, 1) 650ms backwards;
+  }
+
+  .hero-portrait {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: hero-portrait 800ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  /* Pops in, then bobs gently. */
+  .hero-sticker {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation:
+      reveal-pop 500ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(500ms + var(--d) * 120ms) backwards,
+      hero-bob calc(1.9s + var(--d) * 0.17s) ease-in-out calc(1.2s + var(--d) * 0.2s) infinite alternate;
+  }
+}
+
+/*
+ * Featured projects: every card slides up and stops in the middle of the screen, a little lower
+ * than the one before. The next one glides over it while it shrinks and dims.
+ */
+.work-scene {
+  --peek: 0.6rem;
+  --space: 45svh;
+  --card: min(38rem, 100svh - 4.5rem);
+
+  @media (min-width: 64rem) {
+    --peek: 0.9rem;
+    --card: min(31rem, 100svh - 5rem);
+  }
+}
+
+.work-panel {
+  aspect-ratio: 8 / 5.4;
+}
+
+.work-stack {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 2.5rem;
+}
+
+/* Laptops with display scaling have little height, so only very short screens get the plain list. */
+@media (min-height: 35rem), (min-width: 64rem) and (min-height: 28rem) {
+  .work-stack {
+    display: block;
+    view-timeline: --work block;
+
+    /* Keeps the finished pile in place for a moment. */
+    &::after {
+      display: block;
+      height: 14svh;
+      content: "";
+    }
+  }
+
+  .work-card {
+    --top: calc((100svh - var(--card) - var(--last) * var(--peek)) / 2 + var(--i) * var(--peek));
+
+    position: sticky;
+    top: var(--top);
+    height: var(--card);
+
+    & + & {
+      margin-top: var(--space);
+    }
+
+    /* A covered project comes forward when the keyboard reaches it. */
+    &:has(:focus-visible) {
+      z-index: 10;
+    }
+  }
+
+  .work-panel {
+    flex: 1;
+    aspect-ratio: auto;
+    min-height: 0;
+  }
+}
+
+.work-sheet::after {
+  position: absolute;
+  inset: 0;
+  background: var(--color-ink);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes work-enter {
+  from {
+    opacity: 0;
+    transform: translateY(5rem) rotate(calc(var(--side) * 6deg)) scale(0.7);
+  }
+  35% {
+    opacity: 1;
+  }
+}
+
+@keyframes work-recede {
+  to {
+    scale: calc(1 - var(--behind) * 0.03);
+  }
+}
+
+@keyframes work-dim {
+  to {
+    opacity: calc(min(var(--behind), 1) * 0.16);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .work-word {
+      animation-name: skills-word;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry calc(60% + var(--i) * 60%) cover calc(18% + var(--i) * 6%);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (min-height: 35rem),
+    (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 28rem) {
+    .work-card {
+      /* Scroll position at which the next card starts to cover this one. */
+      --step: calc(var(--card) + var(--space));
+      --covered: calc((var(--i) + 1) * var(--step) + 100svh - var(--top) - var(--card));
+    }
+
+    .work-sheet,
+    .work-sheet::after {
+      transform-origin: 50% 0;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --work;
+    }
+
+    .work-sheet {
+      animation-name: work-enter, work-recede;
+      animation-range:
+        cover calc(var(--i) * var(--step) + 8svh) cover calc(var(--i) * var(--step) + 100svh - var(--top)),
+        cover var(--covered) cover calc(var(--last) * var(--step) + 100svh - var(--top));
+    }
+
+    .work-sheet::after {
+      animation-name: work-dim;
+      animation-range: cover var(--covered) cover calc(var(--covered) + var(--card));
+    }
+  }
+}
+
+/* Text being read aloud. */
+[data-reading-now]:not(.skills-stage *) {
+  background: var(--color-highlight);
+  box-shadow: 0 0 0 0.35rem var(--color-highlight);
+}
+
+/* Chat: the tails of the speech bubbles, and everything that moves in it. */
+.chat-bubble {
+  position: relative;
+
+  &::before {
+    position: absolute;
+    bottom: 0.7rem;
+    left: -0.46rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    border: solid var(--color-ink);
+    border-width: 0 0 2px 2px;
+    background: #fff;
+    content: "";
+    transform: rotate(45deg);
+  }
+}
+
+@keyframes chat-open {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem) scale(0.85);
+  }
+}
+
+@keyframes chat-pop {
+  from {
+    opacity: 0;
+    transform: translateY(0.8rem) scale(0.7);
+  }
+}
+
+@keyframes chat-dot {
+  40% {
+    transform: translateY(-0.35rem);
+  }
+  80% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chat-panel {
+    transform-origin: 100% 80%;
+    animation: chat-open 280ms cubic-bezier(0.34, 1.35, 0.64, 1);
+  }
+
+  .chat-avatar,
+  .chat-bubble,
+  .chat-mine,
+  .chat-late {
+    transform-origin: 0 100%;
+    animation: chat-pop 320ms cubic-bezier(0.34, 1.5, 0.64, 1) backwards;
+  }
+
+  .chat-mine {
+    transform-origin: 100% 100%;
+  }
+
+  .chat-dot {
+    animation: chat-dot 900ms ease-in-out infinite;
+  }
+
+  .chat-caret {
+    animation: typed-blink 900ms steps(2, jump-none) infinite;
+  }
+}
+
+/* Large view of a screenshot. */
+html:has(.zoom-view[open]) {
+  overflow: hidden;
+}
+
+@keyframes zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zoom-view[open] > div {
+    animation: zoom-in 220ms cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+}
+
+/*
+ * Skills: a pinned stage. While the section scrolls past, the heading arrives word by word and
+ * shrinks, the tools pop up around it, and a closing line takes the heading's place.
+ */
+@keyframes skills-word {
+  from {
+    opacity: 0;
+    transform: translateY(1.2em);
+  }
+}
+
+@keyframes skills-shrink {
+  from {
+    scale: 1;
+  }
+}
+
+@keyframes skills-leave {
+  to {
+    opacity: 0;
+    translate: 0 -2rem;
+  }
+}
+
+@keyframes skills-arrive {
+  from {
+    opacity: 0;
+    translate: 0 calc(-50% + 2.5rem);
+  }
+}
+
+@keyframes skills-tile {
+  from {
+    opacity: 0;
+    transform: translateY(2rem) rotate(calc(var(--tilt) * 3)) scale(0.2);
+  }
+  70% {
+    opacity: 1;
+    transform: rotate(calc(var(--tilt) * -1)) scale(1.12);
+  }
+}
+
+@keyframes skill-float {
+  to {
+    transform: translateY(-0.6rem) rotate(calc(var(--tilt) * 0.4));
+  }
+}
+
+@utility skill-float {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: skill-float calc(2.2s + mod(var(--i), 5) * 0.35s) ease-in-out calc(mod(var(--i), 7) * -0.6s) infinite alternate;
+
+    &:hover {
+      animation-play-state: paused;
+    }
+  }
+}
+
+.skills-intro {
+  scale: 0.72;
+}
+
+/* Still version: both texts share the middle, so the closing line stays small. */
+.skills-outro {
+  margin-top: -1rem;
+  font-size: 1.05rem;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .skills-scene {
+      height: 270vh;
+      view-timeline: --skills block;
+    }
+
+    .skills-anchor {
+      top: 95vh;
+    }
+
+    .skills-stage {
+      position: sticky;
+      top: 0;
+    }
+
+    .skills-word,
+    .skills-intro,
+    .skills-outro,
+    .skills-tile {
+      /* Written out: the minifier turns the shorthand without a name into "none". */
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --skills;
+    }
+
+    .skills-word {
+      animation-name: skills-word;
+      animation-range: entry calc(45% + var(--i) * 6%) entry calc(65% + var(--i) * 6%);
+    }
+
+    .skills-intro {
+      animation-name: skills-shrink, skills-leave;
+      animation-range:
+        contain 0% contain 25%,
+        contain 66% contain 74%;
+    }
+
+    .skills-outro {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      margin: 0;
+      font-size: clamp(1.25rem, 2.9vw, 2.6rem);
+      translate: 0 -50%;
+      animation-name: skills-arrive;
+      animation-range: contain 75% contain 85%;
+    }
+
+    .skills-tile {
+      animation-name: skills-tile;
+      animation-range: contain calc(4% + var(--order) * 1.3%) contain calc(16% + var(--order) * 1.3%);
+    }
+  }
+}
+
+/* Used by the 404 page. */
+@utility shell {
+  @apply mx-auto w-full max-w-[84rem] px-5 lg:px-[4.9rem];
+}
+
+@utility section-title {
+  @apply font-display text-3xl leading-[1.3] font-medium lg:text-[3.1rem];
+}
+
+@utility text-link {
+  @apply underline decoration-2 underline-offset-[6px];
+}
